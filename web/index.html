@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Знижки на ігри</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="wrap top">
+    <h1><span>%</span> Знижки на ігри</h1>
+    <form id="key-form">
+      <input id="key" type="password" placeholder="Ключ API" aria-label="Ключ API" autocomplete="off" required>
+      <button class="primary">Увійти</button>
+    </form>
+    <button id="logout" hidden>Вийти</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <p id="message" role="status"></p>
+
+  <section class="hero">
+    <h2>Купуйте, коли ціна ваша</h2>
+    <p>Знайдіть гру, вкажіть бажану ціну і стежте, коли вона подешевшає.</p>
+    <form id="search-form">
+      <input id="title" placeholder="Назва гри, наприклад Hades" aria-label="Назва гри" minlength="2" required>
+      <button class="primary">Знайти</button>
+    </form>
+  </section>
+  <ul id="results" class="grid"></ul>
+
+  <section>
+    <div class="head"><h2>Список бажаного</h2><button id="check">Перевірити ціни</button></div>
+    <ul id="wishlist" class="list"></ul>
+  </section>
+
+  <section>
+    <div class="head"><h2>Актуальні знижки</h2><button id="load-deals">Показати</button></div>
+    <ul id="deals" class="grid"></ul>
+  </section>
+  <footer>Дані про ціни: <a href="https://www.cheapshark.com" target="_blank" rel="noopener">CheapShark</a></footer>
+</main>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
