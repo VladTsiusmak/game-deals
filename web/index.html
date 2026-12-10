@@ -31,17 +31,43 @@
   </section>
   <ul id="results" class="grid"></ul>
 
+  <ul id="stats" class="stats" hidden></ul>
+
   <section>
-    <div class="head"><h2>Список бажаного</h2><button id="check">Перевірити ціни</button></div>
+    <div class="head">
+      <h2>Список бажаного</h2>
+      <div class="tools">
+        <select id="sort" aria-label="Сортування">
+          <option value="new">Спочатку нові</option>
+          <option value="price">Спочатку дешевші</option>
+          <option value="title">За назвою</option>
+          <option value="reached">Спочатку вигідні</option>
+        </select>
+        <button id="check">Перевірити ціни</button>
+      </div>
+    </div>
     <ul id="wishlist" class="list"></ul>
   </section>
 
   <section>
-    <div class="head"><h2>Актуальні знижки</h2><button id="load-deals">Показати</button></div>
+    <div class="head">
+      <h2>Актуальні знижки</h2>
+      <div class="tools">
+        <select id="store" aria-label="Магазин"><option value="">Усі магазини</option></select>
+        <input id="max-price" type="number" min="0" max="100" step="1" placeholder="До, $" aria-label="Максимальна ціна">
+        <button id="load-deals">Показати</button>
+      </div>
+    </div>
     <ul id="deals" class="grid"></ul>
+    <button id="more" hidden>Показати ще</button>
   </section>
-  <footer>Дані про ціни: <a href="https://www.cheapshark.com" target="_blank" rel="noopener">CheapShark</a></footer>
+  <footer>Дані про ціни: <a href="https://www.cheapshark.com" target="_blank" rel="noopener">CheapShark</a> <span id="version"></span></footer>
 </main>
+
+<dialog id="details">
+  <div class="head"><h2 id="details-title"></h2><button id="close" aria-label="Закрити">✕</button></div>
+  <div id="details-body"></div>
+</dialog>
 <script src="config.js"></script>
 <script src="app.js"></script>
 </body>

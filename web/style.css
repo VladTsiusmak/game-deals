@@ -53,3 +53,26 @@ ul { list-style: none; padding: 0; }
 .empty { color: var(--muted); grid-column: 1 / -1; }
 footer { margin: 48px 0 24px; color: var(--muted); font-size: .9rem; }
 footer a { color: var(--accent); }
+
+select { font: inherit; border-radius: 10px; border: 1px solid var(--line); padding: 9px 12px;
+         background: var(--card); color: var(--text); }
+.head, .tools { flex-wrap: wrap; }
+.tools { display: flex; gap: 8px; }
+#max-price { width: 110px; }
+#more { display: block; margin: 0 auto; }
+
+.stats { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); margin-top: 28px; }
+.stats li { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px 16px; }
+.stats strong { display: block; font-size: 1.6rem; color: var(--accent); }
+.stats span { color: var(--muted); }
+
+dialog { width: min(560px, calc(100vw - 32px)); background: var(--card); color: var(--text);
+         border: 1px solid var(--line); border-radius: 16px; padding: 18px; }
+dialog::backdrop { background: #000a; }
+.offers li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0;
+             border-bottom: 1px solid var(--line); }
+.offers a { color: var(--accent); }
+svg { width: 100%; height: auto; margin-top: 12px; }
+svg polyline { fill: none; stroke: var(--good); stroke-width: 3; }
+svg circle { fill: var(--good); }
+svg line { stroke: var(--accent); stroke-dasharray: 6 5; }
