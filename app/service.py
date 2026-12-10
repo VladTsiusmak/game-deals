@@ -1,12 +1,14 @@
 """Службові ендпоінти (публічні): розповідають про сам сервіс."""
 import os
 import subprocess
+import time
 
 from fastapi import APIRouter
 
 from . import __version__, config
 
 router = APIRouter(tags=["service"])
+STARTED = time.time()  # момент запуску сервісу
 
 
 def git_commit() -> str:
@@ -30,4 +32,4 @@ def version():
 
 @router.get("/health", summary="Чи працює сервіс")
 def health():
-    return {"status": "ok"}
+    return {"status": "ok", "uptime_seconds": int(time.time() - STARTED)}
