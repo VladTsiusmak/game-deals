@@ -10,7 +10,7 @@ User=gamedeals
 WorkingDirectory=/opt/gamedeals
 EnvironmentFile=/opt/gamedeals/.env
 # 127.0.0.1: ззовні застосунок доступний тільки через Nginx
-ExecStart=/opt/gamedeals/.venv/bin/uvicorn app.main:create_app --factory --host 127.0.0.1 --port 8000 --no-access-log
+ExecStart=/opt/gamedeals/.venv/bin/uvicorn app.main:create_app --factory --host 127.0.0.1 --port 8001 --no-access-log
 Restart=on-failure
 
 [Install]

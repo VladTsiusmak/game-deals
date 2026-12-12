@@ -3,7 +3,7 @@
 # Запуск: sudo sh deploy/make-certs.sh /etc/nginx/certs
 set -eu
 OUT="${1:?вкажіть каталог для сертифікатів}"
-SITE=vladyslav-tsiusmak.politechlinux
+SITE=tsiusmak.politechlinux
 mkdir -p "$OUT"
 cd "$OUT"
 umask 077   # приватні ключі читає тільки власник
@@ -15,7 +15,7 @@ umask 077   # приватні ключі читає тільки власник
 
 openssl req -newkey rsa:2048 -nodes -keyout server.key -out server.csr -subj "/CN=api.$SITE"
 cat > ext.cnf <<EXT
-subjectAltName=DNS:$SITE,DNS:api.$SITE,DNS:api.tsiusmak.politechlinux
+subjectAltName=DNS:$SITE,DNS:api.$SITE
 basicConstraints=CA:FALSE
 keyUsage=critical,digitalSignature,keyEncipherment
 extendedKeyUsage=serverAuth

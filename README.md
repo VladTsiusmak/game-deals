@@ -8,7 +8,7 @@
 
 ## Карта ендпоінтів
 
-Інтерактивна версія: `https://api.vladyslav-tsiusmak.politechlinux/docs` (OpenAPI: `/openapi.json`).
+Інтерактивна версія: `https://api.tsiusmak.politechlinux.webuniverseua.com/docs` (OpenAPI: `/openapi.json`).
 
 ### Службові (публічні)
 
@@ -48,46 +48,61 @@ pytest                                   # тести не потребують 
 python manage.py create-key me
 CONTACT_EMAIL=you@example.com ALLOWED_ORIGINS=http://127.0.0.1:5500 \
   uvicorn app.main:create_app --factory --port 8000
-# в іншому терміналі (у web/config.js вкажіть http://127.0.0.1:8000)
+# в іншому терміналі:
 python -m http.server 5500 --bind 127.0.0.1 --directory web
 ```
 
-## Розгортання (Ubuntu/Debian)
+## Розгортання (Ubuntu 24.04, Nginx і certbot вже встановлені)
+
+Додаток працює на порту 8001 (8000 зайнятий лабораторною), Nginx приймає HTTPS на api.tsiusmak.politechlinux.webuniverseua.com.
 
 ```sh
-sudo apt update && sudo apt install -y python3-venv nginx git openssl
+sudo apt update && sudo apt install -y python3-venv git
 sudo useradd --system --create-home --shell /usr/sbin/nologin gamedeals
 sudo install -d -o gamedeals -g gamedeals /opt/gamedeals
-sudo -u gamedeals git clone <URL_РЕПОЗИТОРІЮ> /opt/gamedeals
+sudo -u gamedeals git clone https://github.com/VladTsiusmak/game-deals.git /opt/gamedeals
 cd /opt/gamedeals
 sudo -u gamedeals python3 -m venv .venv
 sudo -u gamedeals .venv/bin/pip install -r requirements.txt
 sudo -u gamedeals cp .env.example .env
-sudo -u gamedeals nano .env              # вкажіть свою пошту
+sudo -u gamedeals nano .env    # додайте рядок CONTACT_EMAIL=ваша@пошта
 sudo -u gamedeals .venv/bin/python manage.py create-key vladyslav
 sudo cp deploy/gamedeals.service /etc/systemd/system/
 sudo systemctl daemon-reload && sudo systemctl enable --now gamedeals
-sudo sh deploy/make-certs.sh /etc/nginx/certs
-sudo cp deploy/nginx.conf /etc/nginx/sites-available/gamedeals
-sudo ln -s /etc/nginx/sites-available/gamedeals /etc/nginx/sites-enabled/
-sudo nginx -t && sudo systemctl reload nginx
 ```
 
-Відкрийте порти 80 і 443 у фаєрволі сервера та хмарного провайдера.
+Сертифікат (спершу тимчасовий конфіг тільки з портом 80):
+
+```sh
+sudo tee /etc/nginx/sites-available/api.tsiusmak.politechlinux.webuniverseua.com.conf >/dev/null <<'CONF'
+server {
+    listen 80;
+    listen [::]:80;
+    server_name api.tsiusmak.politechlinux.webuniverseua.com;
+    location /.well-known/acme-challenge/ { root /var/www/html; }
+}
+CONF
+sudo ln -s /etc/nginx/sites-available/api.tsiusmak.politechlinux.webuniverseua.com.conf /etc/nginx/sites-enabled/
+sudo nginx -t && sudo systemctl reload nginx
+sudo certbot certonly --webroot -w /var/www/html -d api.tsiusmak.politechlinux.webuniverseua.com --agree-tos --register-unsafely-without-email
+sudo cp deploy/nginx.conf /etc/nginx/sites-available/api.tsiusmak.politechlinux.webuniverseua.com.conf
+sudo nginx -t && sudo systemctl reload nginx
+```
 
 Оновлення: `sudo -u gamedeals git pull && sudo systemctl restart gamedeals`.
 
 Перевірка:
 
 ```sh
-curl --cacert ca.crt https://api.vladyslav-tsiusmak.politechlinux/version
-curl --cacert ca.crt -i https://api.vladyslav-tsiusmak.politechlinux/stores          # 401
-curl --cacert ca.crt -H "X-API-Key: КЛЮЧ" https://api.vladyslav-tsiusmak.politechlinux/stores
+curl https://api.tsiusmak.politechlinux.webuniverseua.com/version
+curl -i https://api.tsiusmak.politechlinux.webuniverseua.com/stores                          # 401
+curl -H "X-API-Key: КЛЮЧ" https://api.tsiusmak.politechlinux.webuniverseua.com/stores
 ```
+
+Сайт: `https://api.tsiusmak.politechlinux.webuniverseua.com/app/`.
 
 ## Про HTTPS
 
-`.politechlinux` не є публічною доменною зоною, тому Let's Encrypt не видасть для неї
-сертифікат. `deploy/make-certs.sh` створює власний центр сертифікації; файл `ca.crt`
-треба додати в довірені на комп'ютері, з якого відкривається сайт. Якщо в курсі є
-спільний CA, використовуйте сертифікат від нього.
+Сертифікат видає Let's Encrypt через certbot (метод webroot), Nginx завершує TLS і
+передає запит застосунку на `127.0.0.1:8001`. Запити на порт 80 перенаправляються на HTTPS.
+Автоматичне оновлення сертифіката вже налаштоване certbot на сервері.
