@@ -23,11 +23,13 @@ class Fake:
     """Підставний CheapShark: відповідає так, як описано в документації."""
     down = False
     price = "4.99"
+    calls = None  # шлях -> параметри останнього запиту до CheapShark
 
     def __call__(self, request):
         if self.down:
             raise httpx.ConnectError("down")
         path, q = request.url.path.removeprefix("/api/1.0"), request.url.params
+        self.calls = {**(self.calls or {}), path: q}
         if path == "/stores":
             return httpx.Response(200, json=[{"storeID": "1", "storeName": "Steam", "isActive": 1}])
         if path == "/deals":
@@ -82,6 +84,14 @@ def test_catalog(env):
     assert offer["url"].endswith("dealID=abc%3D")  # не кодується вдруге
     assert client.get("/deals?max_price=5").json()["items"][0]["savings_percent"] == 75
     assert client.get("/games/999").status_code == 404
+    assert client.get("/games/612").json()["thumb"] == "t.jpg"
+
+
+def test_deals_sorting(env):
+    client, _, fake = env
+    client.get("/deals?sort=Savings")
+    assert fake.calls["/deals"]["sortBy"] == "Savings"
+    assert client.get("/deals?sort=DROP").status_code == 422
 
 
 def test_wishlist_crud(env):

@@ -25,7 +25,7 @@
 | 1 | `GET /stores` | - | активні магазини |
 | 2 | `GET /games/search` | `title`, `limit` | знайдені ігри та мінімальна ціна |
 | 3 | `GET /games/{game_id}` | - | пропозиції магазинів, історичний мінімум |
-| 4 | `GET /deals` | `max_price`, `store_id`, `page`, `limit` | актуальні знижки |
+| 4 | `GET /deals` | `max_price`, `store_id`, `sort` (`DealRating`, `Savings`, `Price`, `Recent`, `Reviews`), `page`, `limit` | актуальні знижки |
 | 5 | `POST /wishlist` | `game_id`, `target_price`, `note` | створений запис (201) |
 | 6 | `GET /wishlist` | - | мій список |
 | 7 | `GET /wishlist/{item_id}` | - | один запис |

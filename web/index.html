@@ -4,70 +4,122 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Знижки на ігри</title>
+  <meta name="color-scheme" content="dark light">
+  <link rel="preload" href="fonts/unbounded-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header>
-  <div class="wrap top">
-    <h1><span>%</span> Знижки на ігри</h1>
-    <form id="key-form">
-      <input id="key" type="password" placeholder="Ключ API" aria-label="Ключ API" autocomplete="off" required>
-      <button class="primary">Увійти</button>
-    </form>
-    <button id="logout" hidden>Вийти</button>
+<header class="bar">
+  <div class="wrap bar-in">
+    <a class="logo" href="#search" aria-label="Знижки на ігри">
+      <svg viewBox="0 0 32 24" width="32" height="24" aria-hidden="true"><path d="M9 1h21a1 1 0 0 1 1 1v20a1 1 0 0 1-1 1H9L1 12z" fill="currentColor"/><circle cx="8" cy="12" r="2.4" fill="var(--bg)"/></svg>
+      <span>Знижки на ігри</span>
+    </a>
+    <nav id="nav" aria-label="Розділи" hidden>
+      <a href="#search">Пошук</a>
+      <a href="#wishlist-section">Список</a>
+      <a href="#deals-section">Знижки</a>
+    </nav>
+    <div class="bar-actions">
+      <button id="theme" class="icon" type="button" aria-label="Змінити тему"></button>
+      <button id="logout" class="btn ghost" type="button" hidden>Вийти</button>
+    </div>
   </div>
 </header>
 
-<main class="wrap">
-  <p id="message" role="status"></p>
+<main id="gate" class="wrap gate">
+  <form id="key-form" class="gate-card">
+    <h1>Вхід за ключем</h1>
+    <p>Введіть ключ API. Його видає адміністратор сервісу.</p>
+    <input id="key" type="password" placeholder="Ключ API" aria-label="Ключ API" autocomplete="off" required>
+    <button class="btn primary">Увійти</button>
+  </form>
+</main>
 
-  <section class="hero">
-    <h2>Купуйте, коли ціна ваша</h2>
-    <p>Знайдіть гру, вкажіть бажану ціну і стежте, коли вона подешевшає.</p>
-    <form id="search-form">
-      <input id="title" placeholder="Назва гри, наприклад Hades" aria-label="Назва гри" minlength="2" required>
-      <button class="primary">Знайти</button>
-    </form>
+<div id="app" class="wrap" hidden>
+  <section class="hero" id="search">
+    <svg class="hero-tag" viewBox="0 0 320 220" aria-hidden="true"><path d="M90 8h216a6 6 0 0 1 6 6v192a6 6 0 0 1-6 6H90L8 110z" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="70" cy="110" r="14" fill="none" stroke="currentColor" stroke-width="3"/></svg>
+    <h1>Купуйте, коли ціна ваша</h1>
+    <p class="lead">Почніть вводити назву гри, і ми підкажемо варіанти з цінами. Вкажіть бажану ціну, а сервіс стежитиме за нею.</p>
+
+    <div class="search">
+      <form id="search-form" role="search" autocomplete="off">
+        <input id="title" type="text" placeholder="Наприклад, Hades" aria-label="Назва гри"
+               role="combobox" aria-expanded="false" aria-controls="suggest" aria-autocomplete="list"
+               minlength="2" maxlength="80" required>
+        <button class="btn primary">Знайти</button>
+      </form>
+      <ul id="suggest" role="listbox" aria-label="Підказки" hidden></ul>
+    </div>
+    <div id="recent" class="chips" hidden></div>
+    <p class="hint">Швидкий пошук: натисніть <kbd>/</kbd></p>
   </section>
-  <ul id="results" class="grid"></ul>
 
-  <ul id="stats" class="stats" hidden></ul>
+  <section id="results-section" hidden>
+    <div class="head"><h2>Результати пошуку</h2><button id="clear-results" class="btn ghost" type="button">Сховати</button></div>
+    <ul id="results" class="grid"></ul>
+  </section>
 
-  <section>
+  <section class="strip" id="stats" aria-label="Підсумки" hidden></section>
+
+  <section id="wishlist-section">
     <div class="head">
       <h2>Список бажаного</h2>
       <div class="tools">
-        <select id="sort" aria-label="Сортування">
+        <select id="sort" aria-label="Сортування списку">
           <option value="new">Спочатку нові</option>
+          <option value="close">Найближчі до цілі</option>
           <option value="price">Спочатку дешевші</option>
           <option value="title">За назвою</option>
-          <option value="reached">Спочатку вигідні</option>
         </select>
-        <button id="check">Перевірити ціни</button>
+        <button id="check" class="btn" type="button">Перевірити ціни</button>
+        <button id="export" class="btn ghost" type="button">Завантажити CSV</button>
       </div>
     </div>
+    <label class="switch">
+      <input id="auto" type="checkbox">
+      <span class="track" aria-hidden="true"></span>
+      <span>Перевіряти ціни кожні 5 хвилин, поки сторінка відкрита</span>
+    </label>
     <ul id="wishlist" class="list"></ul>
   </section>
 
-  <section>
+  <section id="deals-section">
     <div class="head">
       <h2>Актуальні знижки</h2>
       <div class="tools">
         <select id="store" aria-label="Магазин"><option value="">Усі магазини</option></select>
         <input id="max-price" type="number" min="0" max="100" step="1" placeholder="До, $" aria-label="Максимальна ціна">
-        <button id="load-deals">Показати</button>
       </div>
     </div>
+    <div class="filters">
+      <div id="sort-deals" class="chips" role="group" aria-label="Сортування знижок">
+        <button type="button" class="chip on" data-sort="DealRating">Найкращі</button>
+        <button type="button" class="chip" data-sort="Savings">Найбільша знижка</button>
+        <button type="button" class="chip" data-sort="Price">Найдешевші</button>
+        <button type="button" class="chip" data-sort="Recent">Нові</button>
+      </div>
+      <label class="range">
+        <span>Знижка від <output id="min-savings-out">0</output>%</span>
+        <input id="min-savings" type="range" min="0" max="90" step="10" value="0">
+      </label>
+    </div>
     <ul id="deals" class="grid"></ul>
-    <button id="more" hidden>Показати ще</button>
+    <div class="center"><button id="more" class="btn" type="button" hidden>Показати ще</button></div>
   </section>
-  <footer>Дані про ціни: <a href="https://www.cheapshark.com" target="_blank" rel="noopener">CheapShark</a> <span id="version"></span></footer>
-</main>
 
-<dialog id="details">
-  <div class="head"><h2 id="details-title"></h2><button id="close" aria-label="Закрити">✕</button></div>
+  <footer>
+    <span>Дані про ціни: <a href="https://www.cheapshark.com" target="_blank" rel="noopener">CheapShark</a></span>
+    <span id="version"></span>
+  </footer>
+</div>
+
+<dialog id="details" aria-labelledby="details-title">
+  <div class="dlg-head"><h2 id="details-title"></h2><button id="close" class="icon" type="button" aria-label="Закрити">✕</button></div>
   <div id="details-body"></div>
 </dialog>
+<div id="toasts" aria-live="polite"></div>
+
 <script src="config.js"></script>
 <script src="app.js"></script>
 </body>

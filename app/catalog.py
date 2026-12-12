@@ -45,6 +45,7 @@ async def game(request: Request, game_id: str = Path(pattern=r"^\d{1,10}$")):
               for d in data["deals"] if d["storeID"] in names]
     best = cheapest_deal(data)
     return {"stale": stale, "game_id": game_id, "title": data["info"]["title"],
+            "thumb": data["info"].get("thumb"),
             "current_cheapest": float(best["price"]) if best else None,
             "cheapest_ever": float(data["cheapestPriceEver"]["price"]),
             "offers": sorted(offers, key=lambda o: o["price"])}
@@ -54,9 +55,10 @@ async def game(request: Request, game_id: str = Path(pattern=r"^\d{1,10}$")):
 async def deals(request: Request,
                 max_price: float | None = Query(None, ge=0, le=100),
                 store_id: str | None = Query(None, pattern=r"^\d{1,3}$"),
+                sort: str = Query("DealRating", pattern=r"^(DealRating|Savings|Price|Recent|Reviews)$"),
                 page: int = Query(0, ge=0, le=50),
                 limit: int = Query(20, ge=1, le=60)):
-    params = {"pageNumber": page, "pageSize": limit, "onSale": 1}
+    params = {"pageNumber": page, "pageSize": limit, "onSale": 1, "sortBy": sort}
     if max_price is not None:
         params["upperPrice"] = max_price
     if store_id is not None:
