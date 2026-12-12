@@ -6,3 +6,4 @@ data/
 certs/
 *.key
 API*.txt
+key.txt
